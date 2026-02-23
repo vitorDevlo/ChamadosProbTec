@@ -10,129 +10,167 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using ProbTec.Models;
 
 namespace ProbTec
 {
-    public partial class ucChamadosAbertos : UserControl
+
+    public partial class ucChamadosAbertos : UserControl, Home.IResettable
     {
 
+        private ucListaChamados ucListaChamados;
+        private ucResponderChamados ucResponderChamados;
         string conexao = ConfigurationManager.ConnectionStrings["bd_Db00001"].ConnectionString;
+        private readonly string _connectionString;
+
+        public void ResetState()
+        {
+            this.Visible = true;
+            this.BringToFront();
+            CarregarDadosEGerarInterface(); 
+        }
 
         public ucChamadosAbertos()
         {
             InitializeComponent();
-        
-            var labels = new Dictionary<int, Label>
+            _connectionString = ConfigurationManager.ConnectionStrings["bd_Db00001"].ConnectionString;
+        }
+
+
+        private void ucChamadosAbertos_Load(object sender, EventArgs e)
+        {
+            CarregarDadosEGerarInterface();
+        }
+
+
+        public void AbrirUcResponderChamados(string codigoBanco)
+        {
+            ucListaChamados ucResponder = new ucListaChamados();
+            ucResponder.CarregarChamados(codigoBanco);
+
+            Control parentContainer = this.Parent;
+
+            if (this.ParentForm is Home principal)
             {
-                { 1, lblQuantJundiai },
-                { 32, lblQuantItaqua },
-                { 43, lblQuantSaoCaetano },
-                { 44, lblQuantPinda },
-                { 45, lblQuantCapivari },
-                { 46, lblQuantCotia },
-                { 47, lblQuantMaua },
-                { 48, lblQuantSantoAndre },
-                { 49, lblQuantNovaOdessa },
-                { 50, lblQuantMtGrossoDourados },
-                { 51, lblQuantAraras },
-                { 52, lblQuantSaoJosedoRioPreto },
-                { 53, lblQuantAPD },
-                { 54, lblQuantItapevi },
-                { 56, lblQuantPaulinia },
-                { 58, lblQuantAraraquara },
-                { 59, lblQuantIndaiatuba },
-                { 60, lblQuantJundiaiArco },
-                { 62, lblQuantJarinu },
-                { 63, lblQuantManaus },
-                { 64, lblQuantTresLagoas },
-                { 65, lblQuantTangaraDaSerra },
-                { 66, lblQuantSantanadeParnaiba },
-                { 67, lblQuantCampoGrande },
-                { 68, lblQuantMtGrossoGeral }
-
-            };
-
-            var botoes = new Dictionary<int, Button>
-            {          
-                { 1, btnJundiai },
-                { 32, btnItaqua },
-                { 43, btnSaoCaetanoDoSul },
-                { 44, btnPinda },
-                { 45, btnCapivari },
-                { 46, btnCotia },
-                { 47, btnMaua },
-                { 48, btnSantoAndre },
-                { 49, btnNovaOdessa },
-                { 50, btnMatoGrossoDourados },
-                { 51, btnAraras },
-                { 52, btnSaoJoseDoRioPreto },
-                { 53, btnAPD },
-                { 54, btnItapevi },
-                { 56, btnPaulinia },
-                { 58, btnAraraquara },
-                { 59, btnIndaiatuba },
-                { 60, btnJundiaiArco },
-                { 62, btnJarinu },
-                { 63, btnManaus },
-                { 64, btnTresLagoas },
-                { 65, btnTangaraDaSerra },
-                { 66, btnSantanaDeParnaiba },
-                { 67, btnCampoGrande },
-                { 68, btnMatoGrossoGeral }
-            };
-
-            foreach (var codigoLabel in labels)
-            {
-                int codigoBanco = codigoLabel.Key;
-                Label label = codigoLabel.Value;
-
-                if (botoes.TryGetValue(codigoBanco, out Button botao))
-                {
-                    
-                    AplicarCorEContagem(botao, label, codigoBanco);
-                }
-                else
-                {
-                    label.Text = "Sem Botão";
-                }
-            }
-
-            var bancos = new Dictionary<int, Label>
-            {
-                { 1, lblQuantJundiai },
-                { 32, lblQuantItaqua },
-                { 43, lblQuantSaoCaetano },
-                { 44, lblQuantPinda },
-                { 45, lblQuantCapivari },
-                { 46, lblQuantCotia },
-                { 47, lblQuantMaua },
-                { 48, lblQuantSantoAndre },
-                { 49, lblQuantNovaOdessa },
-                { 50, lblQuantMtGrossoDourados },
-                { 51, lblQuantAraras },
-                { 52, lblQuantSaoJosedoRioPreto },
-                { 53, lblQuantAPD },
-                { 54, lblQuantItapevi },
-                { 56, lblQuantPaulinia },
-                { 58, lblQuantAraraquara },
-                { 59, lblQuantIndaiatuba },
-                { 60, lblQuantJundiaiArco },
-                { 62, lblQuantJarinu },
-                { 63, lblQuantManaus },
-                { 64, lblQuantTresLagoas },
-                { 65, lblQuantTangaraDaSerra },
-                { 66, lblQuantSantanadeParnaiba },
-                { 67, lblQuantCampoGrande },
-                { 68, lblQuantMtGrossoGeral }
-            };
-
-            foreach (var codigo in bancos)
-            {
-                AtualizarChamadosContagem(codigo.Key, codigo.Value);
+                principal.IrParaListaChamados(codigoBanco);
             }
         }
 
-        private void AtualizarChamadosContagem(int codigo, Label label)
+
+        private void CarregarDadosEGerarInterface()
+        {
+            try
+            {
+                pnlContainer.Controls.Clear();
+                var listaContratos = ObterDadosDoBanco();
+                foreach (var contrato in listaContratos)
+                {
+                    var card = CriarCardComponente(contrato);
+                    pnlContainer.Controls.Add(card);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erro ao carregar contratos: {ex.Message}");
+            }
+        }
+
+        private List<ContratosDto> ObterDadosDoBanco()
+        {
+            var lista = new List<ContratosDto>();
+            int codusuarioA = SessaoUsuario.CodUsuarioLogado;
+            var contratosAcesso = SessaoUsuario.ContratosList;
+
+            using (var conn = new SqlConnection(_connectionString))
+            {
+
+                string sql = "PPSelContratosChamados";
+                    
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    conn.Open();
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            
+                            var codLoginDb = int.Parse(reader["CodLoginDb"].ToString());
+                            if (contratosAcesso.Contains(codLoginDb))
+                            {
+                                lista.Add(new ContratosDto
+                                {
+                                    NomContrato = reader["NomContrato"].ToString(),
+                                    CodLoginDb = codLoginDb ,
+                                    Banco = reader["Banco"].ToString()
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+            return lista;
+        }
+        private Panel CriarCardComponente(ContratosDto dados)
+        {
+
+            var totalChamados = AtualizarChamadosContagem(dados.CodLoginDb);
+
+            Color corFundo;
+            Color corFonte = Color.White;
+
+            if (totalChamados == 0)
+                corFundo = Color.FromArgb(76, 175, 80);    
+            else if (totalChamados <= 5)
+                corFundo = Color.FromArgb(255, 152, 0);  
+            else
+                corFundo = Color.FromArgb(229, 57, 53); 
+
+            // Card
+            Panel pnlCard = new Panel();
+            pnlCard.Size = new Size(220, 85);  
+            pnlCard.Margin = new Padding(10);  
+            pnlCard.Tag = dados.CodLoginDb; 
+            pnlCard.BackColor = corFundo;   
+            pnlCard.Cursor = Cursors.Hand;
+            pnlCard.Click += PnlCard_Global_Click; 
+
+            // Label da Quantidade 
+            Label lblQtd = new Label();
+            lblQtd.Text = totalChamados.ToString();
+            lblQtd.AutoSize = true;
+            lblQtd.Font = new Font("Segoe UI", 20, FontStyle.Regular); 
+            lblQtd.ForeColor = corFonte;
+            lblQtd.BackColor = Color.Transparent; 
+            lblQtd.Location = new Point(10, 5); 
+            pnlCard.Controls.Add(lblQtd);
+
+            //Nome da cidade
+            Label lblContrato = new Label();
+            lblContrato.Text = dados.NomContrato.ToUpper(); 
+            lblContrato.AutoSize = true;
+            lblContrato.Font = new Font("Segoe UI", 10, FontStyle.Bold); 
+            lblContrato.ForeColor = corFonte;
+            lblContrato.BackColor = Color.Transparent;
+
+            lblContrato.Location = new Point(10, 60);
+            pnlCard.Controls.Add(lblContrato);
+
+            return pnlCard;
+        }
+
+        private void PnlCard_Global_Click(object sender, EventArgs e)
+        {
+            Panel pnl = sender as Panel;
+            if (pnl != null && pnl.Tag != null)
+            {
+                string idBanco = pnl.Tag.ToString();
+                AbrirUcResponderChamados(idBanco);
+            }         
+        }
+
+        private int AtualizarChamadosContagem(int codigo)
         {
             int CodContrato = codigo;
             string conn = conexao;
@@ -153,424 +191,22 @@ namespace ProbTec
                         if (result != null && result != DBNull.Value)
                         {
                             int contagemChamados = Convert.ToInt32(result);
-                            label.Text = contagemChamados.ToString();
+                            return contagemChamados;
                         }
+
                         else
                         {
-                            label.Text = "Contagem não encontrada";
+                            return 0;   
                         }
                     }
                 }
             }
+
             catch (Exception ex)
             {
                 MessageBox.Show("Erro ao obter a contagem de chamados: " + ex.Message);
-                label.Text = "Erro ao carregar";
+                return 0;
             }
-        }
-
-
-        //ABRIR UC LISTA CHAMADOS
-        public void AbrirUcResponderChamados(string codigoBanco)
-        {
-            ucListaChamados ucResponder = new ucListaChamados();
-            ucResponder.CarregarChamados(codigoBanco);
-
-            Control parentContainer = this.Parent;
-
-            if (parentContainer != null)
-            {
-                parentContainer.Controls.Remove(this);
-
-                ucResponder.Dock = DockStyle.Fill;
-                parentContainer.Controls.Add(ucResponder);
-                ucResponder.BringToFront();
-            }
-        }
-
-        // COR E CONTAGEM DOS BOTOES
-        private int ObterContagemChamados(int codigoBanco)
-        {
-            string stroredProcedureName = "PPSelChamadoContagem";
-            int contagem = -1; 
-
-            try
-            {
-                using (SqlConnection sqlConn = new SqlConnection(conexao))
-                {
-                    using (SqlCommand command = new SqlCommand(stroredProcedureName, sqlConn))
-                    {
-                        command.CommandType = CommandType.StoredProcedure;
-            
-                        command.Parameters.AddWithValue("@Banco", codigoBanco);
-                        sqlConn.Open();
-
-                        object result = command.ExecuteScalar();
-
-                        if (result != null && result != DBNull.Value)
-                        {
-                            contagem = Convert.ToInt32(result);
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {            
-                MessageBox.Show($"Erro ao obter a contagem de chamados para o banco {codigoBanco}: {ex.Message}", "Erro de Banco de Dados", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                contagem = -1;
-            }
-            return contagem;
-        }
-
-        private void AplicarCorEContagem(Button botao, Label label, int codigoBanco)
-        {
-            int contagemChamados = ObterContagemChamados(codigoBanco);
-
-            if (contagemChamados >= 0)
-            {
-                label.Text = contagemChamados.ToString();
-
-                if (contagemChamados == 0)
-                {
-                    botao.BackColor = System.Drawing.Color.MediumSeaGreen;
-                }
-                else if (contagemChamados <= 10)
-                {
-                    botao.BackColor = System.Drawing.Color.Orange;
-                }
-                else 
-                {
-                    botao.BackColor = System.Drawing.Color.FromArgb(240, 80, 60);
-                }
-            }
-            else
-            {             
-                label.Text = "ERRO";
-                botao.BackColor = System.Drawing.Color.Gray;
-            }
-        }
-
-
-
-
-
-                                                                 //BOTÕES DOS BANCOS
-
-        // APARECIDA DE GOIÂNIA
-        private void button1_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        // ARARAQUARA
-        private void button2_Click(object sender, EventArgs e)
-        {
-
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        // ARARAS
-        private void button3_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        //NOVA ODESSA
-        private void button14_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        // PAULINIA
-        private void button13_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //PINDAMONHANGABA
-        private void button24_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        //SANTANA DE PARNAIBA
-        private void button23_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        // TRES LAGOAS
-        private void button30_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //TANGARÁ DA SERRA 
-        private void button19_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        // CAMPO GRANDE - MS
-        private void button4_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        // CAPIVARI
-        private void button5_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        // COTIA
-        private void button6_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        // INDAIATUBA
-        private void button12_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        // ITAPEVI
-        private void button11_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //ITAQUAQUECETUBA
-        private void button10_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //JARINU
-        private void button9_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //JUNDIAI
-        private void button8_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        //JUNDIAI ARCO
-        private void button7_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        //MANAUS
-        private void button18_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //MATO GROSSO GERAL
-        private void button17_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-
-        }
-        //MATO GROSSO DOURADOS
-        private void button16_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //MAUÁ
-        private void button15_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //SANTO ANDRÉ
-        private void button22_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        //SÃO CAETANO DO SUL
-        private void button21_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-        // SÃO JOSÉ DO RIO PRETO
-        private void button20_Click(object sender, EventArgs e)
-        {
-            Button botaoClicado = (Button)sender;
-
-            if (botaoClicado.Tag != null)
-            {
-                string codigoBanco = botaoClicado.Tag.ToString();
-                AbrirUcResponderChamados(codigoBanco);
-            }
-        }
-
-
-
-
-
-
-
-        private void groupBox20_Enter(object sender, EventArgs e)
-        {
-
-        }
-        private void lblQuantTresLagoas_Click(object sender, EventArgs e)
-        {
-
-        }
-        private void lblQuantItapevi_Click(object sender, EventArgs e)
-        {
-
-        }
-        private void lblQuantAPD_Click(object sender, EventArgs e)
-        {
-
-        }
-        private void groupBox4_Enter(object sender, EventArgs e)
-        {
-
-        }
-        private void ucChamadosAbertos_Load(object sender, EventArgs e)
-        {
-
         }
     }
 }

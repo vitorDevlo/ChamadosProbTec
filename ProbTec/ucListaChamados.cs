@@ -15,6 +15,7 @@ namespace ProbTec
 {
     public partial class ucListaChamados : UserControl
     {
+
         string conexao = ConfigurationManager.ConnectionStrings["bd_Db00001"].ConnectionString;
         private string codigoBanco;
         private int idChamado;
@@ -22,7 +23,6 @@ namespace ProbTec
         public ucListaChamados()
         {
             InitializeComponent();
-
         }
 
 
@@ -33,9 +33,39 @@ namespace ProbTec
             if (e.ColumnIndex == dvgChamadosAbertos.Columns["RESPONDER"].Index && e.RowIndex >= 0)
             {
                 int idChamado = Convert.ToInt32(dvgChamadosAbertos.Rows[e.RowIndex].Cells["ID"].Value);
-                string tituloOcorrencia = dvgChamadosAbertos.Rows[e.RowIndex].Cells["OCORRENCIA"].Value.ToString();
-                string tituloCompleto = $"ID: {idChamado} - {tituloOcorrencia}";
 
+
+                if (this.ParentForm is Home principal)
+                {
+                    principal.IrParaResponderChamado(idChamado);
+                }
+
+                string equipamento = dvgChamadosAbertos.Rows[e.RowIndex].Cells["EQUIPAMENTO"].Value.ToString();
+                string tituloOcorrencia = dvgChamadosAbertos.Rows[e.RowIndex].Cells["OCORRENCIA"].Value.ToString();
+                string dataAbertura = dvgChamadosAbertos.Rows[e.RowIndex].Cells["DATA ABERTURA"].Value.ToString();
+                string tituloCompleto = $"ID: {idChamado} - {tituloOcorrencia}";
+                int idUsuarioDoBanco = SessaoUsuario.CodUsuarioLogado;
+
+                string procedureName = "PPUpdChamadosVisu";
+                try
+                {
+                    using (SqlConnection sqlConn = new SqlConnection(conexao))
+                    {
+                        using (SqlCommand command = new SqlCommand(procedureName, sqlConn))
+                        {
+                            command.CommandType = CommandType.StoredProcedure;
+                            command.Parameters.AddWithValue("@CodChamados", idChamado);
+                            command.Parameters.AddWithValue("@IdUsuario", idUsuarioDoBanco);
+                            sqlConn.Open();
+
+                            int linhasAfetadas = command.ExecuteNonQuery();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Erro ao carregar chamados: " + ex.Message);
+                }
                 foreach (Control ctrl in this.Controls)
                 {
                     if (ctrl is ucChamadosAbertos)
@@ -46,14 +76,30 @@ namespace ProbTec
                 }
                 ucResponderChamados responderUC = new ucResponderChamados(idChamado);
                 responderUC.Dock = DockStyle.Fill;
+
+                responderUC.OnVoltar += (s, args) =>
+                {
+                    this.Controls.Remove(responderUC);
+                    responderUC.Dispose(); 
+                };
+
                 this.Controls.Add(responderUC);
                 responderUC.BringToFront();
+                
             }
         }
 
 
         public void CarregarChamados(string codigoBanco)
         {
+
+            var responderExistente = this.Controls.OfType<ucResponderChamados>().FirstOrDefault();
+            if (responderExistente != null)
+            {
+                this.Controls.Remove(responderExistente);
+                responderExistente.Dispose(); 
+            }
+
             string conn = conexao;
             string procedureName = "PPSelBuscarChamadosPorBanco";
 
@@ -74,7 +120,7 @@ namespace ProbTec
                         dvgChamadosAbertos.DataSource = dtChamados;
                         this.dvgChamadosAbertos.Columns["ID"].Width = 57;
                         this.dvgChamadosAbertos.Columns["EQUIPAMENTO"].Width = 130;
-                        this.dvgChamadosAbertos.Columns["OCORRENCIA"].Width = 360;
+                        this.dvgChamadosAbertos.Columns["OCORRENCIA"].Width = 375;
                         this.dvgChamadosAbertos.Columns["DATA ABERTURA"].Width = 153;
                         this.dvgChamadosAbertos.Columns["STATUS"].Width = 135;
                         this.dvgChamadosAbertos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
@@ -111,7 +157,7 @@ namespace ProbTec
                         btnAbrir.HeaderText = "DETALHES";
                         btnAbrir.Text = "ABRIR";
                         btnAbrir.UseColumnTextForButtonValue = true;
-                        btnAbrir.Width = 119;
+                        btnAbrir.Width = 119;                        
 
                         if (dvgChamadosAbertos.Columns.Contains("RESPONDER") == false)
                         {
@@ -125,6 +171,17 @@ namespace ProbTec
             {
                 MessageBox.Show("Erro ao carregar chamados: " + ex.Message);
             }
+        }
+
+
+        //BOTÃO VOLTAR
+        private void iconButton3_Click(object sender, EventArgs e)
+        {
+            if (this.ParentForm is Home principal)
+            {
+                principal.MostrarUC(3); 
+            }
+
         }
     }
 }

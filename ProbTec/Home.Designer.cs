@@ -28,38 +28,31 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Home));
             this.panel1 = new System.Windows.Forms.Panel();
             this.button5 = new System.Windows.Forms.Button();
-            this.lblNomeUsuario = new System.Windows.Forms.Label();
-            this.panelConteudoChamados = new System.Windows.Forms.Panel();
-            this.panel2 = new System.Windows.Forms.Panel();
-            this.iconButton6 = new FontAwesome.Sharp.IconButton();
-            this.iconButton5 = new FontAwesome.Sharp.IconButton();
-            this.iconButton3 = new FontAwesome.Sharp.IconButton();
             this.btnHome = new System.Windows.Forms.Button();
-            this.iconButton2 = new FontAwesome.Sharp.IconButton();
-            this.iconButton1 = new FontAwesome.Sharp.IconButton();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.panelConteudoChamados = new System.Windows.Forms.Panel();
+            this.btnCadastro = new FontAwesome.Sharp.IconButton();
+            this.btnQuinzenal = new FontAwesome.Sharp.IconButton();
+            this.btnChamadosFinalizados = new FontAwesome.Sharp.IconButton();
+            this.btnChamadosAbertos = new FontAwesome.Sharp.IconButton();
+            this.btnGerenciarChamados = new FontAwesome.Sharp.IconButton();
+            this.flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
             this.panel1.SuspendLayout();
-            this.panel2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            this.flowLayoutPanel1.SuspendLayout();
             this.SuspendLayout();
             // 
             // panel1
             // 
             this.panel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
-            this.panel1.Controls.Add(this.iconButton6);
-            this.panel1.Controls.Add(this.iconButton5);
-            this.panel1.Controls.Add(this.iconButton3);
-            this.panel1.Controls.Add(this.btnHome);
-            this.panel1.Controls.Add(this.iconButton2);
-            this.panel1.Controls.Add(this.iconButton1);
             this.panel1.Controls.Add(this.button5);
+            this.panel1.Controls.Add(this.btnHome);
             this.panel1.Cursor = System.Windows.Forms.Cursors.Default;
             this.panel1.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F);
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(249, 795);
+            this.panel1.Size = new System.Drawing.Size(249, 150);
             this.panel1.TabIndex = 14;
             this.panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
             // 
@@ -77,105 +70,6 @@
             this.button5.Text = "Sair";
             this.button5.UseVisualStyleBackColor = false;
             // 
-            // lblNomeUsuario
-            // 
-            this.lblNomeUsuario.AutoSize = true;
-            this.lblNomeUsuario.BackColor = System.Drawing.Color.Transparent;
-            this.lblNomeUsuario.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblNomeUsuario.ForeColor = System.Drawing.Color.Black;
-            this.lblNomeUsuario.Location = new System.Drawing.Point(50, 17);
-            this.lblNomeUsuario.Name = "lblNomeUsuario";
-            this.lblNomeUsuario.Size = new System.Drawing.Size(79, 21);
-            this.lblNomeUsuario.TabIndex = 73;
-            this.lblNomeUsuario.Text = "USUÁRIO";
-            // 
-            // panelConteudoChamados
-            // 
-            this.panelConteudoChamados.BackColor = System.Drawing.Color.White;
-            this.panelConteudoChamados.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
-            this.panelConteudoChamados.Cursor = System.Windows.Forms.Cursors.Default;
-            this.panelConteudoChamados.Location = new System.Drawing.Point(261, 61);
-            this.panelConteudoChamados.Name = "panelConteudoChamados";
-            this.panelConteudoChamados.Size = new System.Drawing.Size(1004, 693);
-            this.panelConteudoChamados.TabIndex = 17;
-            this.panelConteudoChamados.Paint += new System.Windows.Forms.PaintEventHandler(this.panelConteudoChamados_Paint);
-            // 
-            // panel2
-            // 
-            this.panel2.BackColor = System.Drawing.Color.White;
-            this.panel2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel2.Controls.Add(this.pictureBox1);
-            this.panel2.Controls.Add(this.lblNomeUsuario);
-            this.panel2.Cursor = System.Windows.Forms.Cursors.Default;
-            this.panel2.ForeColor = System.Drawing.Color.Transparent;
-            this.panel2.Location = new System.Drawing.Point(248, -1);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(1054, 49);
-            this.panel2.TabIndex = 16;
-            // 
-            // iconButton6
-            // 
-            this.iconButton6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
-            this.iconButton6.FlatAppearance.BorderSize = 0;
-            this.iconButton6.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.iconButton6.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.iconButton6.ForeColor = System.Drawing.Color.White;
-            this.iconButton6.IconChar = FontAwesome.Sharp.IconChar.UserPlus;
-            this.iconButton6.IconColor = System.Drawing.Color.White;
-            this.iconButton6.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.iconButton6.IconSize = 24;
-            this.iconButton6.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton6.Location = new System.Drawing.Point(16, 356);
-            this.iconButton6.Name = "iconButton6";
-            this.iconButton6.Size = new System.Drawing.Size(215, 36);
-            this.iconButton6.TabIndex = 70;
-            this.iconButton6.Text = "          Cadastro";
-            this.iconButton6.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton6.UseVisualStyleBackColor = false;
-            this.iconButton6.Click += new System.EventHandler(this.iconButton6_Click);
-            // 
-            // iconButton5
-            // 
-            this.iconButton5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
-            this.iconButton5.FlatAppearance.BorderSize = 0;
-            this.iconButton5.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.iconButton5.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.iconButton5.ForeColor = System.Drawing.Color.White;
-            this.iconButton5.IconChar = FontAwesome.Sharp.IconChar.ExclamationTriangle;
-            this.iconButton5.IconColor = System.Drawing.Color.White;
-            this.iconButton5.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.iconButton5.IconSize = 24;
-            this.iconButton5.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton5.Location = new System.Drawing.Point(16, 309);
-            this.iconButton5.Name = "iconButton5";
-            this.iconButton5.Size = new System.Drawing.Size(215, 36);
-            this.iconButton5.TabIndex = 69;
-            this.iconButton5.Text = "          Alertas";
-            this.iconButton5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton5.UseVisualStyleBackColor = false;
-            this.iconButton5.Click += new System.EventHandler(this.iconButton5_Click);
-            // 
-            // iconButton3
-            // 
-            this.iconButton3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
-            this.iconButton3.FlatAppearance.BorderSize = 0;
-            this.iconButton3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.iconButton3.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.iconButton3.ForeColor = System.Drawing.Color.White;
-            this.iconButton3.IconChar = FontAwesome.Sharp.IconChar.EyeSlash;
-            this.iconButton3.IconColor = System.Drawing.Color.White;
-            this.iconButton3.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.iconButton3.IconSize = 24;
-            this.iconButton3.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton3.Location = new System.Drawing.Point(16, 262);
-            this.iconButton3.Name = "iconButton3";
-            this.iconButton3.Size = new System.Drawing.Size(215, 36);
-            this.iconButton3.TabIndex = 68;
-            this.iconButton3.Text = "          Chamados finalizados";
-            this.iconButton3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton3.UseVisualStyleBackColor = false;
-            this.iconButton3.Click += new System.EventHandler(this.iconButton3_Click);
-            // 
             // btnHome
             // 
             this.btnHome.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
@@ -185,82 +79,167 @@
             this.btnHome.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnHome.Font = new System.Drawing.Font("Segoe UI Semibold", 11.25F, System.Drawing.FontStyle.Bold);
             this.btnHome.ForeColor = System.Drawing.Color.White;
-            this.btnHome.Location = new System.Drawing.Point(47, 4);
+            this.btnHome.Location = new System.Drawing.Point(56, 10);
             this.btnHome.Name = "btnHome";
-            this.btnHome.Size = new System.Drawing.Size(152, 137);
+            this.btnHome.Size = new System.Drawing.Size(138, 126);
             this.btnHome.TabIndex = 67;
             this.btnHome.UseVisualStyleBackColor = false;
             this.btnHome.Click += new System.EventHandler(this.btnHome_Click);
             // 
-            // iconButton2
+            // panelConteudoChamados
             // 
-            this.iconButton2.BackColor = System.Drawing.Color.Crimson;
-            this.iconButton2.FlatAppearance.BorderSize = 0;
-            this.iconButton2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.iconButton2.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.iconButton2.ForeColor = System.Drawing.Color.White;
-            this.iconButton2.IconChar = FontAwesome.Sharp.IconChar.CaretDown;
-            this.iconButton2.IconColor = System.Drawing.Color.White;
-            this.iconButton2.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.iconButton2.IconSize = 21;
-            this.iconButton2.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton2.Location = new System.Drawing.Point(16, 164);
-            this.iconButton2.Name = "iconButton2";
-            this.iconButton2.Size = new System.Drawing.Size(215, 36);
-            this.iconButton2.TabIndex = 30;
-            this.iconButton2.Text = "          Gerenciar chamados";
-            this.iconButton2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton2.UseVisualStyleBackColor = false;
-            this.iconButton2.Click += new System.EventHandler(this.iconButton2_Click);
+            this.panelConteudoChamados.BackColor = System.Drawing.Color.White;
+            this.panelConteudoChamados.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.panelConteudoChamados.Cursor = System.Windows.Forms.Cursors.Default;
+            this.panelConteudoChamados.Location = new System.Drawing.Point(261, 12);
+            this.panelConteudoChamados.Name = "panelConteudoChamados";
+            this.panelConteudoChamados.Size = new System.Drawing.Size(1004, 742);
+            this.panelConteudoChamados.TabIndex = 17;
+            this.panelConteudoChamados.Paint += new System.Windows.Forms.PaintEventHandler(this.panelConteudoChamados_Paint);
             // 
-            // iconButton1
+            // btnCadastro
             // 
-            this.iconButton1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
-            this.iconButton1.FlatAppearance.BorderSize = 0;
-            this.iconButton1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.iconButton1.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.iconButton1.ForeColor = System.Drawing.Color.White;
-            this.iconButton1.IconChar = FontAwesome.Sharp.IconChar.Eye;
-            this.iconButton1.IconColor = System.Drawing.Color.White;
-            this.iconButton1.IconFont = FontAwesome.Sharp.IconFont.Auto;
-            this.iconButton1.IconSize = 24;
-            this.iconButton1.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton1.Location = new System.Drawing.Point(16, 215);
-            this.iconButton1.Name = "iconButton1";
-            this.iconButton1.Size = new System.Drawing.Size(215, 36);
-            this.iconButton1.TabIndex = 29;
-            this.iconButton1.Text = "          Chamados abertos";
-            this.iconButton1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton1.UseVisualStyleBackColor = false;
-            this.iconButton1.Click += new System.EventHandler(this.iconButton1_Click);
+            this.btnCadastro.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.btnCadastro.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
+            this.btnCadastro.FlatAppearance.BorderSize = 0;
+            this.btnCadastro.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCadastro.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCadastro.ForeColor = System.Drawing.Color.White;
+            this.btnCadastro.IconChar = FontAwesome.Sharp.IconChar.UserPlus;
+            this.btnCadastro.IconColor = System.Drawing.Color.White;
+            this.btnCadastro.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnCadastro.IconSize = 24;
+            this.btnCadastro.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnCadastro.Location = new System.Drawing.Point(6, 179);
+            this.btnCadastro.Name = "btnCadastro";
+            this.btnCadastro.Size = new System.Drawing.Size(236, 38);
+            this.btnCadastro.TabIndex = 70;
+            this.btnCadastro.Text = "          Cadastro";
+            this.btnCadastro.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnCadastro.UseVisualStyleBackColor = false;
+            this.btnCadastro.Click += new System.EventHandler(this.iconButton6_Click);
             // 
-            // pictureBox1
+            // btnQuinzenal
             // 
-            this.pictureBox1.BackgroundImage = global::ProbTec.Properties.Resources.perfil_removebg_preview;
-            this.pictureBox1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-            this.pictureBox1.Location = new System.Drawing.Point(6, 5);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(46, 44);
-            this.pictureBox1.TabIndex = 72;
-            this.pictureBox1.TabStop = false;
+            this.btnQuinzenal.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.btnQuinzenal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
+            this.btnQuinzenal.FlatAppearance.BorderSize = 0;
+            this.btnQuinzenal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnQuinzenal.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnQuinzenal.ForeColor = System.Drawing.Color.White;
+            this.btnQuinzenal.IconChar = FontAwesome.Sharp.IconChar.CalendarPlus;
+            this.btnQuinzenal.IconColor = System.Drawing.Color.White;
+            this.btnQuinzenal.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnQuinzenal.IconSize = 24;
+            this.btnQuinzenal.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnQuinzenal.Location = new System.Drawing.Point(6, 135);
+            this.btnQuinzenal.Name = "btnQuinzenal";
+            this.btnQuinzenal.Size = new System.Drawing.Size(236, 38);
+            this.btnQuinzenal.TabIndex = 71;
+            this.btnQuinzenal.Text = "          Quinzenal";
+            this.btnQuinzenal.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnQuinzenal.UseVisualStyleBackColor = false;
+            this.btnQuinzenal.Click += new System.EventHandler(this.btnQuinzenal_Click);
+            // 
+            // btnChamadosFinalizados
+            // 
+            this.btnChamadosFinalizados.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.btnChamadosFinalizados.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
+            this.btnChamadosFinalizados.FlatAppearance.BorderSize = 0;
+            this.btnChamadosFinalizados.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnChamadosFinalizados.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnChamadosFinalizados.ForeColor = System.Drawing.Color.White;
+            this.btnChamadosFinalizados.IconChar = FontAwesome.Sharp.IconChar.EyeSlash;
+            this.btnChamadosFinalizados.IconColor = System.Drawing.Color.White;
+            this.btnChamadosFinalizados.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnChamadosFinalizados.IconSize = 24;
+            this.btnChamadosFinalizados.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnChamadosFinalizados.Location = new System.Drawing.Point(5, 91);
+            this.btnChamadosFinalizados.Name = "btnChamadosFinalizados";
+            this.btnChamadosFinalizados.Size = new System.Drawing.Size(238, 38);
+            this.btnChamadosFinalizados.TabIndex = 68;
+            this.btnChamadosFinalizados.Text = "          Chamados finalizados";
+            this.btnChamadosFinalizados.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnChamadosFinalizados.UseVisualStyleBackColor = false;
+            this.btnChamadosFinalizados.Click += new System.EventHandler(this.iconButton3_Click);
+            // 
+            // btnChamadosAbertos
+            // 
+            this.btnChamadosAbertos.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.btnChamadosAbertos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
+            this.btnChamadosAbertos.FlatAppearance.BorderSize = 0;
+            this.btnChamadosAbertos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnChamadosAbertos.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnChamadosAbertos.ForeColor = System.Drawing.Color.White;
+            this.btnChamadosAbertos.IconChar = FontAwesome.Sharp.IconChar.Eye;
+            this.btnChamadosAbertos.IconColor = System.Drawing.Color.White;
+            this.btnChamadosAbertos.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnChamadosAbertos.IconSize = 24;
+            this.btnChamadosAbertos.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnChamadosAbertos.Location = new System.Drawing.Point(4, 47);
+            this.btnChamadosAbertos.Name = "btnChamadosAbertos";
+            this.btnChamadosAbertos.Size = new System.Drawing.Size(240, 38);
+            this.btnChamadosAbertos.TabIndex = 29;
+            this.btnChamadosAbertos.Text = "          Chamados abertos";
+            this.btnChamadosAbertos.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnChamadosAbertos.UseVisualStyleBackColor = false;
+            this.btnChamadosAbertos.Click += new System.EventHandler(this.iconButton1_Click);
+            // 
+            // btnGerenciarChamados
+            // 
+            this.btnGerenciarChamados.Anchor = System.Windows.Forms.AnchorStyles.Top;
+            this.btnGerenciarChamados.BackColor = System.Drawing.Color.Crimson;
+            this.btnGerenciarChamados.FlatAppearance.BorderSize = 0;
+            this.btnGerenciarChamados.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGerenciarChamados.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnGerenciarChamados.ForeColor = System.Drawing.Color.White;
+            this.btnGerenciarChamados.IconChar = FontAwesome.Sharp.IconChar.CaretDown;
+            this.btnGerenciarChamados.IconColor = System.Drawing.Color.White;
+            this.btnGerenciarChamados.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.btnGerenciarChamados.IconSize = 21;
+            this.btnGerenciarChamados.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnGerenciarChamados.Location = new System.Drawing.Point(3, 3);
+            this.btnGerenciarChamados.Name = "btnGerenciarChamados";
+            this.btnGerenciarChamados.Size = new System.Drawing.Size(243, 38);
+            this.btnGerenciarChamados.TabIndex = 30;
+            this.btnGerenciarChamados.Text = "          Gerenciar chamados";
+            this.btnGerenciarChamados.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.btnGerenciarChamados.UseVisualStyleBackColor = false;
+            this.btnGerenciarChamados.Click += new System.EventHandler(this.iconButton2_Click);
+            // 
+            // flowLayoutPanel1
+            // 
+            this.flowLayoutPanel1.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.flowLayoutPanel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
+            this.flowLayoutPanel1.Controls.Add(this.btnGerenciarChamados);
+            this.flowLayoutPanel1.Controls.Add(this.btnChamadosAbertos);
+            this.flowLayoutPanel1.Controls.Add(this.btnChamadosFinalizados);
+            this.flowLayoutPanel1.Controls.Add(this.btnQuinzenal);
+            this.flowLayoutPanel1.Controls.Add(this.btnCadastro);
+            this.flowLayoutPanel1.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            this.flowLayoutPanel1.Location = new System.Drawing.Point(0, 149);
+            this.flowLayoutPanel1.Name = "flowLayoutPanel1";
+            this.flowLayoutPanel1.Size = new System.Drawing.Size(249, 795);
+            this.flowLayoutPanel1.TabIndex = 18;
+            this.flowLayoutPanel1.WrapContents = false;
+            this.flowLayoutPanel1.Paint += new System.Windows.Forms.PaintEventHandler(this.flowLayoutPanel1_Paint);
             // 
             // Home
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1277, 769);
+            this.Controls.Add(this.flowLayoutPanel1);
             this.Controls.Add(this.panelConteudoChamados);
             this.Controls.Add(this.panel1);
-            this.Controls.Add(this.panel2);
             this.Cursor = System.Windows.Forms.Cursors.Default;
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "Home";
             this.Text = "Problemas Técnicos";
             this.Load += new System.EventHandler(this.Home_Load);
             this.panel1.ResumeLayout(false);
-            this.panel2.ResumeLayout(false);
-            this.panel2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            this.flowLayoutPanel1.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
@@ -269,16 +248,14 @@
 
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Button button5;
-        private FontAwesome.Sharp.IconButton iconButton1;
-        private FontAwesome.Sharp.IconButton iconButton2;
         private System.Windows.Forms.Panel panelConteudoChamados;
         private System.Windows.Forms.Button btnHome;
-        private FontAwesome.Sharp.IconButton iconButton3;
-        private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Label lblNomeUsuario;
-        private FontAwesome.Sharp.IconButton iconButton5;
-        private FontAwesome.Sharp.IconButton iconButton6;
-        private System.Windows.Forms.Panel panel2;
+        private FontAwesome.Sharp.IconButton btnCadastro;
+        private FontAwesome.Sharp.IconButton btnQuinzenal;
+        private FontAwesome.Sharp.IconButton btnChamadosFinalizados;
+        private FontAwesome.Sharp.IconButton btnChamadosAbertos;
+        private FontAwesome.Sharp.IconButton btnGerenciarChamados;
+        private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
     }
 }
 

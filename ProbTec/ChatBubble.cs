@@ -13,19 +13,19 @@ namespace ProbTec
 {
     public partial class ChatBubble : UserControl
     {
-
         private string _mensagem;
         private DateTime _dataHora;
         private bool _enviadaPorMim;
-
         [DllImport("gdi32.dll", EntryPoint = "CreateRoundRectRgn")]
         private static extern IntPtr CreateRoundRectRgn(
         int nLeftRect, int nTopRect, int nRightRect, int nBottomRect,
         int nWidthEllipse, int nHeightEllipse);
         private int _radius = 10;
+        private string _usuario;
+        private Color CorMinha = Color.FromArgb(220, 248, 198); 
+        private Color CorOutro = Color.White;
+        private Image _imagemAnexo;
 
-
-        // LOAD DO CHAT BUBBLE
         public ChatBubble()
         {
             InitializeComponent();
@@ -33,46 +33,19 @@ namespace ProbTec
             this.Margin = new Padding(5, 3, 5, 3);
             this.AutoSize = true;
             this.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-
-            lblMensagem.AutoSize = true;
-            lblMensagem.MaximumSize = new Size(300, 0);
-            lblMensagem.AutoEllipsis = false;
-           
         }
 
 
-
-
-        // MENSAGEM DO CHAT BUBBLE
-        public string Mensagem 
+        public string Usuario
         {
-            get => _mensagem; 
-            set 
-            {             
-                _mensagem = value; 
-                lblMensagem.Text = value; 
-
-                var textoSize = TextRenderer.MeasureText(
-                    value,
-                    lblMensagem.Font,
-                    new Size(lblMensagem.MaximumSize.Width, int.MaxValue),
-                    TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl
-                ); 
-
-                lblMensagem.Height = textoSize.Height; 
-        
-                int paddingVertical = 10;
-                pnlFundo.Height = lblMensagem.Top + lblMensagem.Height + paddingVertical; 
-                this.Height = pnlFundo.Bottom + 2; 
+            get => _usuario;
+            set
+            {
+                _usuario = value;
+                lblUsuario.Text = value;
+                lblUsuario.Visible = !string.IsNullOrEmpty(value);
             }
         }
-
-
-
-
-
-
-        // DATA E HORA DO CHAT BUBBLE
         public DateTime DataHora
         {
             get => _dataHora;
@@ -82,31 +55,19 @@ namespace ProbTec
                 lblDataHora.Text = value.ToString("dd/MM/yyyy HH:mm"); 
             }
         }
-
-        // INDICA SE A MENSAGEM FOI ENVIADA POR MIM
         public bool EnviadaPorMim
         {
             get => _enviadaPorMim;
             set
             {
                 _enviadaPorMim = value;
-                AplicarAlinhamento();
-            }
-        }
 
-        // APLICA O ALINHAMENTO DA MENSAGEM
-        private void AplicarAlinhamento()
-        {
-            if (_enviadaPorMim)
-            {
-                this.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            }
-            else
-            {           
-                this.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                Color corFundo = value ? CorMinha : CorOutro;
+                pnlFundo.BackColor = corFundo;
+                txtMensagem.BackColor = corFundo; 
+                AtualizarLayout();
             }
         }
-        
         private void AplicarBordasArredondadas()
         {
             IntPtr hrgn = CreateRoundRectRgn(
@@ -115,24 +76,141 @@ namespace ProbTec
 
             pnlFundo.Region = Region.FromHrgn(hrgn);
         }
-
-
-
-
-
         private void pnlFundo_Paint(object sender, PaintEventArgs e)
         {
 
         }
-        protected override void OnResize(EventArgs e)
+
+
+
+        public string Mensagem
         {
-            base.OnResize(e);
+            get => _mensagem;
+            set
+            {
+                _mensagem = value;
+                txtMensagem.Text = value;
+                this.Visible = !string.IsNullOrWhiteSpace(value);
+
+                var textoSize = TextRenderer.MeasureText(
+                    value,
+                    txtMensagem.Font,
+                    new Size(300, int.MaxValue),
+                    TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl
+                );
+
+                txtMensagem.Height = textoSize.Height + 5;
+                pnlFundo.Height = txtMensagem.Top + txtMensagem.Height + 10;
+
+                AtualizarLayout();
+                AplicarBordasArredondadas();
+            }
+        }
+
+
+        //AJUSTA O LAYOUT DO BUBBLE, MAIS PARA DIREITA OU ESQUERDA
+        private void AtualizarLayout()
+        {
+            int margemDireitaDesejada = 55; 
+            int margemEsquerdaPadrao = 30;
+            int margemSuperior = 15;
+            int paddingInterno = 10;
+
+            if (_enviadaPorMim)
+            {
+                this.Anchor = AnchorStyles.Top | AnchorStyles.Right;              
+                pnlFundo.Left = this.Width - pnlFundo.Width - margemDireitaDesejada;
+            }
+            else
+            {
+                this.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+                pnlFundo.Left = margemEsquerdaPadrao;
+            }
+        
+            lblUsuario.Top = margemSuperior;
+            lblDataHora.Top = margemSuperior;
+            lblUsuario.Left = pnlFundo.Left;
+            lblDataHora.Left = pnlFundo.Right - lblDataHora.Width;
+            pnlFundo.Top = lblUsuario.Bottom + 5;    
+            txtMensagem.Top = paddingInterno;
+            txtMensagem.Left = paddingInterno;
+            txtMensagem.Width = pnlFundo.Width - (paddingInterno * 2);
+
+            if (pbAnexo.Visible)
+            {
+                int larguraNecessaria = pbAnexo.Width + (paddingInterno * 2);
+
+                if (pnlFundo.Width < larguraNecessaria)
+                    pnlFundo.Width = larguraNecessaria;
+                else
+                {
+                    pbAnexo.Top = paddingInterno;
+                    txtMensagem.Height = 0;
+                }
+
+                pbAnexo.Left = paddingInterno;
+                pnlFundo.Height = pbAnexo.Bottom + paddingInterno;
+            }
+            else
+            {
+                pnlFundo.Height = txtMensagem.Bottom + paddingInterno;
+            }
+
+            this.Height = pnlFundo.Bottom + 5;
             AplicarBordasArredondadas();
         }
 
-        private void lblMensagem_Click(object sender, EventArgs e)
+        public Image ImagemAnexo
         {
+            get => _imagemAnexo;
+            set
+            {
+                _imagemAnexo = value;
+                pbAnexo.Image = value;
+                pbAnexo.Visible = (value != null);
 
+                if (value != null)
+                {
+                    RedimensionarPictureBox(value);
+                }
+
+                AtualizarLayout();
+            }
+        }
+
+        private void RedimensionarPictureBox(Image img)
+        {
+            int larguraMaxima = 250;
+            int alturaMaxima = 300;
+            float proporcao = (float)img.Width / img.Height;
+            int novaLargura = img.Width;
+            int novaAltura = img.Height;
+
+            if (img.Width > larguraMaxima)
+            {
+                novaLargura = larguraMaxima;
+                novaAltura = (int)(larguraMaxima / proporcao);
+            }
+
+            if (novaAltura > alturaMaxima)
+            {
+                novaAltura = alturaMaxima;
+                novaLargura = (int)(alturaMaxima * proporcao);
+            }
+
+            pbAnexo.Size = new Size(novaLargura, novaAltura);
+            pbAnexo.SizeMode = PictureBoxSizeMode.Zoom;
+        }
+
+        private void pbAnexo_Click(object sender, EventArgs e)
+        {
+            if (this.ImagemAnexo != null)
+            {
+                using (var viewer = new FormVisualizarImagem(this.ImagemAnexo))
+                {
+                    viewer.ShowDialog();
+                }
+            }
         }
     }
 }

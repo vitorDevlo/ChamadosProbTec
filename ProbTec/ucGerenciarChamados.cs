@@ -21,7 +21,9 @@ namespace ProbTec
     {
 
         string conexao = ConfigurationManager.ConnectionStrings["bd_Db00001"].ConnectionString;
-        private object nomeBanco;  
+        private object nomeBanco;
+        private int ultimoChamadoId = 0;
+
 
         public ucGerenciarChamados()
         {
@@ -34,15 +36,17 @@ namespace ProbTec
             CarregarOcorrencias();
             datFlInicio.Format = DateTimePickerFormat.Short;
             datFlFim.Format = DateTimePickerFormat.Short;
+            notifyIcon1.Icon = SystemIcons.Information;
+            notifyIcon1.Visible = true;
         }
 
-      
-        
+
+
         // SELECIONAR CONTRATO
         public event Action<int> ContratoSelecionado;
         private void cmbContratos_SelectedIndexChanged(object sender, EventArgs e)
         {
-          
+
 
             if (cmbContratos.SelectedIndex >= 0)
             {
@@ -57,17 +61,6 @@ namespace ProbTec
                 }
             }
         }
-
-
-        // SELECIONAR EQUIPAMENTO
-        private void cmbEquipamentos_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (cmbEquipamentos.SelectedValue == null)
-                return;
-            string equipamentoSelecionado = cmbEquipamentos.Text;
-            RecarregarDadosGrid(equipamentoSelecionado);
-        }
-
 
         // CARREGAR CONTRATOS
         private void CarregarContratos()
@@ -89,7 +82,7 @@ namespace ProbTec
                     }
                 }
 
-          
+
 
                 BindingSource bdsContratos = new BindingSource();
                 bdsContratos.DataSource = contratos;
@@ -104,6 +97,14 @@ namespace ProbTec
             }
         }
 
+        // SELECIONAR EQUIPAMENTO
+        private void cmbEquipamentos_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cmbEquipamentos.SelectedValue == null)
+                return;
+            string equipamentoSelecionado = cmbEquipamentos.Text;
+            RecarregarDadosGrid(equipamentoSelecionado);
+        }
 
         // CARREGAR EQUIPAMENTOS
         private void CarregarEquipamentos(string Banco)
@@ -134,7 +135,6 @@ namespace ProbTec
                 MessageBox.Show($"Erro ao carregar equipamentos do banco {Banco}:\n{ex.Message}");
             }
         }
-
 
         // CARREGAR OCORRÊNCIAS
         private void CarregarOcorrencias()
@@ -169,7 +169,6 @@ namespace ProbTec
 
         }
 
-
         // GRID CHAMADOS
         private void dvgChamadosAbertos_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
@@ -194,7 +193,6 @@ namespace ProbTec
                 responderUC.BringToFront();
             }
         }
-
 
         //CARREGAR DADOS NA GRID
         public void RecarregarDadosGrid(string equipamentoSelecionado = null)
@@ -286,11 +284,30 @@ namespace ProbTec
         }
 
 
+        private void NotificarBalao(string mensagem)
+        {
+            if (notifyIcon1.Icon == null)
+                notifyIcon1.Icon = SystemIcons.Exclamation;
+
+            notifyIcon1.BalloonTipTitle = "Novo Chamado";
+            notifyIcon1.BalloonTipText = mensagem;
+            notifyIcon1.BalloonTipIcon = ToolTipIcon.Info;
+            notifyIcon1.Visible = true;
+            notifyIcon1.ShowBalloonTip(3000);
+        }
+
+
         // BOTÃO NOVO CHAMADO
         private void iconButton2_Click(object sender, EventArgs e)
         {
-            int codusuarioA = SessaoUsuario.CodUsuarioLogado;
 
+            if (cmbContratos.SelectedValue == null || cmbEquipamentos.SelectedValue == null || cmbOcorrencia.SelectedValue == null)
+            {
+                MessageBox.Show("Por favor, selecione um contrato, equipamento e motivo.");
+                return;
+            }
+
+            int codusuarioA = SessaoUsuario.CodUsuarioLogado;
             string conn = conexao;
             string procedureName = "PPInsChamado";
             try
@@ -304,7 +321,6 @@ namespace ProbTec
                 DateTime dataFalhalFim = datFlFim.Value.Date;
                 int codEquipamento = Convert.ToInt32(cmbEquipamentos.SelectedValue);
                 int codOcorrencia = Convert.ToInt32(cmbOcorrencia.SelectedValue);
-                //int codusuarioA = SessaoUsuario.CodUsuarioLogado;
                 string aberturaDescricao = txtObservacao.Text;
                 string numSerie = cmbEquipamentos.Text;
                 object banco = cmbContratos.SelectedValue;
@@ -332,9 +348,15 @@ namespace ProbTec
 
                     object result = cmd.ExecuteScalar();
 
-                    if (result != null)
+                    if (result != null && result != DBNull.Value)
                     {
                         int novoCodChamado = Convert.ToInt32(result);
+
+                        string mensagemNotificacao = string.Format(
+                       "Novo Chamado Aberto #{0}!\nEquipamento: {1}\nOcorrência: {2}",
+                          novoCodChamado, cmbEquipamentos.Text, cmbOcorrencia.Text);
+
+                        NotificarBalao(mensagemNotificacao);
                         MessageBox.Show($"Chamado enviado com sucesso! Número é: {novoCodChamado}");
                         CarregarChamadosDoEquipamento();
 
@@ -375,6 +397,54 @@ namespace ProbTec
             }
         }
 
+
+
+        // BOTÃO DE EDITAR CHAMADO
+        private void iconButton3_Click(object sender, EventArgs e)
+        {
+
+            if (dvgChamados.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Por favor, selecione a linha do chamado que deseja editar.",
+                                "Nenhuma Linha Selecionada",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Information);
+                return;
+            }
+
+
+            DataGridViewRow selectedRow = dvgChamados.SelectedRows[0];
+            const string STATUS_PERMITIDO = "Em aberto";
+            string statusAtual = (selectedRow.Cells["STATUS"].Value != null)
+                                     ? selectedRow.Cells["STATUS"].Value.ToString()
+                                     : string.Empty;
+
+
+            if (statusAtual.Equals(STATUS_PERMITIDO, StringComparison.OrdinalIgnoreCase))
+            {
+                DialogResult dialogResult = MessageBox.Show(
+                    "Tem certeza que deseja editar o chamado com ID: " + selectedRow.Cells["ID"].Value.ToString() + "?",
+                    "Confirmação de Edição",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (dialogResult == DialogResult.Yes)
+                {
+
+                    int idChamado = Convert.ToInt32(selectedRow.Cells["ID"].Value);
+                    FormEditarChamado editarChamadoForm = new FormEditarChamado(idChamado);
+
+                    editarChamadoForm.ShowDialog();
+                }
+            }
+            else
+            {
+                MessageBox.Show($"Você só pode editar chamados com o status '{STATUS_PERMITIDO}'. O status atual é '{statusAtual}'.",
+                "Ação Não Permitida",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Stop);
+            }
+        }
 
         // BOTÃO EXCLUIR CHAMADO
         private void iconButton1_Click(object sender, EventArgs e)
@@ -431,6 +501,9 @@ namespace ProbTec
         }
         private bool ExcluirChamado(int chamadoID)
         {
+
+            int codusuarioE = SessaoUsuario.CodUsuarioLogado;
+
             string conn = conexao;
             string procedureName = "PPDelChamado";
 
@@ -442,6 +515,8 @@ namespace ProbTec
 
                     command.CommandType = CommandType.StoredProcedure;
                     command.Parameters.AddWithValue("@CodChamados", chamadoID);
+                    command.Parameters.AddWithValue("@CodusuarioE", codusuarioE);
+
 
                     try
                     {
@@ -458,11 +533,12 @@ namespace ProbTec
             }
         }
 
+
         private void CarregarChamadosDoEquipamento()
         {
             string conn = conexao;
             string procedureName = "PPSelChamadoVisual";
-            string numSerie = cmbEquipamentos.Text; // Pega o número de série do Combobox
+            string numSerie = cmbEquipamentos.Text; 
 
             try
             {
@@ -478,7 +554,7 @@ namespace ProbTec
                         DataTable dataTable = new DataTable();
 
                         dataAdapter.Fill(dataTable);
-                        dvgChamados.DataSource = dataTable; // dvgChamados deve ser a DataGridView
+                        dvgChamados.DataSource = dataTable; 
                     }
                 }
             }
@@ -520,62 +596,24 @@ namespace ProbTec
                 MessageBox.Show("Erro ao carregar registros: " + ex.Message, "Erro de Banco de Dados", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-
-
-        // BOTÃO DE EDITAR CHAMADO
-        private void iconButton3_Click(object sender, EventArgs e)
-        {
-
-            if (dvgChamados.SelectedRows.Count == 0)
-            {
-                MessageBox.Show("Por favor, selecione a linha do chamado que deseja editar.",
-                                "Nenhuma Linha Selecionada",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Information);
-                return;
-            }
-
-
-            DataGridViewRow selectedRow = dvgChamados.SelectedRows[0];
-            const string STATUS_PERMITIDO = "Em aberto";
-            string statusAtual = (selectedRow.Cells["STATUS"].Value != null)
-                                     ? selectedRow.Cells["STATUS"].Value.ToString()
-                                     : string.Empty;
-
-
-            if (statusAtual.Equals(STATUS_PERMITIDO, StringComparison.OrdinalIgnoreCase))
-            {
-                DialogResult dialogResult = MessageBox.Show(
-                    "Tem certeza que deseja editar o chamado com ID: " + selectedRow.Cells["ID"].Value.ToString() + "?",
-                    "Confirmação de Edição",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-
-                if (dialogResult == DialogResult.Yes)
-                {
-
-                    int idChamado = Convert.ToInt32(selectedRow.Cells["ID"].Value);
-                    FormEditarChamado editarChamadoForm = new FormEditarChamado(idChamado);
-
-                    editarChamadoForm.ShowDialog();
-                }
-            }
-            else
-            {
-                MessageBox.Show($"Você só pode editar chamados com o status '{STATUS_PERMITIDO}'. O status atual é '{statusAtual}'.",
-                "Ação Não Permitida",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Stop);
-            }
-        }
-
-
-
-
         private void datFlInicio_ValueChanged(object sender, EventArgs e)
         {
 
         }
+        private void cmbOcorrencia_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+
+
+        //Botão Lixeira
+        private void iconButton5_Click(object sender, EventArgs e)
+        {
+            FormLixeira formLixeira = new FormLixeira();
+            formLixeira.ShowDialog();
+        }
+
+
     }
 }

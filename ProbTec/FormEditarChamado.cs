@@ -28,6 +28,8 @@ namespace ProbTec
         //BOTÃO SALVAR
         private void iconButton2_Click(object sender, EventArgs e)
         {
+            int codusuarioEd = SessaoUsuario.CodUsuarioLogado;
+
             string conn = conexao;
             string procedureName = "PPUpdChamado";
             try
@@ -52,6 +54,8 @@ namespace ProbTec
                         sqlCommand.Parameters.AddWithValue("@DatFlInicio", dataFalhaInicio);
                         sqlCommand.Parameters.AddWithValue("@DatFlFim", dataFalhalFim);
                         sqlCommand.Parameters.AddWithValue("@AberturaDescricao", aberturaDescricao);
+                        sqlCommand.Parameters.AddWithValue("@CodUsuarioEd", codusuarioEd);
+
 
                         sqlConnection.Open();
                         sqlCommand.ExecuteNonQuery();
@@ -104,9 +108,7 @@ namespace ProbTec
             {
                 MessageBox.Show($"Erro ao carregar contratos:\n{ex.Message}", "Erro de Banco de Dados", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-
         }
-
     }
 }
 

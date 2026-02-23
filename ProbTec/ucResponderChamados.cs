@@ -6,10 +6,12 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static ProbTec.ucResponderChamados;
 
 namespace ProbTec
 {
@@ -18,35 +20,140 @@ namespace ProbTec
 
         private string conexao = ConfigurationManager.ConnectionStrings["bd_Db00001"].ConnectionString;
         private int _codChamadoAtual;
-        private int idChamado;
+        private DetalhesChamado _detalhesChamado;
+        private int _idChamado;
+        public class DetalhesChamado
+        {
+            public int CodChamados { get; set; }
+            public string Equipamento { get; set; }
+            public string Ocorrencia { get; set; }
+            public DateTime? DataInicio { get; set; }
+            public DateTime? DataFim { get; set; }
+            public string Observacao { get; set; }
+
+        }
 
 
         public ucResponderChamados(int idChamado)
         {
             InitializeComponent();
             this._codChamadoAtual = idChamado;
-            pnlDescricao.Resize += pnlDescricao_Resize;
+            flpChat.FlowDirection = FlowDirection.TopDown;
+            flpChat.WrapContents = false;
+            flpChat.AutoScroll = true;
         }
 
-     
+
         private void ucResponderChamados_Load(object sender, EventArgs e)
-        {           
+        {
             int codigoAtual = ObterCodigoChamado();
+
+            CarregarDetalhesDoChamado(codigoAtual);
+
             if (codigoAtual > 0)
             {
                 CarregarHistoricoChamado(codigoAtual);
             }
+
+            CarregarDetalhesResponsáveis(codigoAtual);
         }
 
 
-        // BOTÃO DE ENVIAR MENSAGEM 
+        private void CarregarDetalhesDoChamado(int codChamado)
+        {
+            string procedureName = "PPSelBuscarDetalhesChamadoPorID";
+
+            using (SqlConnection sqlConn = new SqlConnection(conexao))
+            using (SqlCommand command = new SqlCommand(procedureName, sqlConn))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                command.Parameters.AddWithValue("@CodChamados", codChamado);
+
+                try
+                {
+                    sqlConn.Open();
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            _detalhesChamado = new DetalhesChamado
+                            {
+                                CodChamados = Convert.ToInt32(reader["CodChamados"]),
+                                Equipamento = reader["NumSerie"].ToString(),
+                                Ocorrencia = reader["DescOcorrencia"].ToString(),
+
+                                DataInicio = reader["DatFlInicio"] != DBNull.Value
+                                ? (DateTime?)Convert.ToDateTime(reader["DatFlInicio"])
+                                : null,
+
+                                DataFim = reader["DatFlFim"] != DBNull.Value
+                                ? (DateTime?)Convert.ToDateTime(reader["DatFlFim"])
+                                : null,
+
+                                Observacao = reader["AberturaDescricao"] != DBNull.Value
+                                ? reader["AberturaDescricao"].ToString().Trim()
+                                : string.Empty
+                            };
+
+                            ExibirDetalhesNaTela();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Detalhes do chamado não encontrados.", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Erro ao buscar detalhes do chamado: {ex.Message}", "Erro de Banco de Dados", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+        private void ExibirDetalhesNaTela()
+        {
+            if (_detalhesChamado == null) return;
+
+            lblIdChamado.Text = $"#{_detalhesChamado.CodChamados}";
+            lblEquipamento.Text = _detalhesChamado.Equipamento;
+            lblOcorrencia.Text = _detalhesChamado.Ocorrencia;
+
+            string formatoData = "dd/MM/yyyy";
+            lblDataInicio.Text = _detalhesChamado.DataInicio.HasValue
+                                 ? _detalhesChamado.DataInicio.Value.ToString(formatoData)
+                                 : "N/A";
+
+            lblDataFim.Text = _detalhesChamado.DataFim.HasValue
+                              ? _detalhesChamado.DataFim.Value.ToString(formatoData)
+                              : "N/A";
+
+            flpChat.SuspendLayout();
+            flpChat.Controls.Clear();
+
+            if (!string.IsNullOrWhiteSpace(_detalhesChamado.Observacao))
+            {
+                var bubbleAbertura = new ChatBubble();
+
+                bubbleAbertura.Mensagem = _detalhesChamado.Observacao;
+                bubbleAbertura.Usuario = "Observação";
+                bubbleAbertura.EnviadaPorMim = false;
+                bubbleAbertura.Width = flpChat.ClientSize.Width - 30;
+
+                if (_detalhesChamado.DataInicio.HasValue)
+                    bubbleAbertura.DataHora = _detalhesChamado.DataInicio.Value;
+
+                flpChat.Controls.Add(bubbleAbertura);
+            }
+
+            flpChat.ResumeLayout();
+
+        }
+
         private void iconButton2_Click(object sender, EventArgs e)
         {
             string conn = conexao;
             string procedureName = "PPInsChamadosMsg";
-
-            int codigoChamadoAtual = ObterCodigoChamado(); 
-            int setorUsuarioLogado = ObterSetorUsuarioLogado(); 
+            int codigoChamadoAtual = ObterCodigoChamado();
+            int setorUsuarioLogado = SessaoUsuario.CodUsuarioLogado;
             string mensagemParaEnviar = txtNovaMensagem.Text.Trim();
 
             if (string.IsNullOrEmpty(mensagemParaEnviar))
@@ -57,7 +164,7 @@ namespace ProbTec
 
             using (SqlConnection conexao = new SqlConnection(conn))
             {
-                using (SqlCommand comando = new SqlCommand(procedureName,  conexao))
+                using (SqlCommand comando = new SqlCommand(procedureName, conexao))
                 {
                     try
                     {
@@ -66,14 +173,16 @@ namespace ProbTec
                         comando.Parameters.AddWithValue("@CodChamados", codigoChamadoAtual);
                         comando.Parameters.AddWithValue("@IdUsuario", setorUsuarioLogado);
                         comando.Parameters.AddWithValue("@Mensagem", mensagemParaEnviar);
+                        comando.Parameters.Add("@imagem", SqlDbType.VarBinary).Value = DBNull.Value;
+
                         conexao.Open();
-                        comando.ExecuteNonQuery(); 
+                        comando.ExecuteNonQuery();
                         txtNovaMensagem.Clear();
 
 
                         CarregarHistoricoChamado(codigoChamadoAtual);
 
-                       
+
                     }
                     catch (Exception ex)
                     {
@@ -83,12 +192,12 @@ namespace ProbTec
             }
         }
 
-        
-        // BOTÃO ENCERRAR MENSAGEM 
+
         private void iconButton1_Click(object sender, EventArgs e)
         {
             string conn = conexao;
             string procedureName = "PPUpdEncerrarChamado";
+            int setorUsuarioLogado = SessaoUsuario.CodUsuarioLogado;
 
             int codigoChamadoAtual = ObterCodigoChamado();
             int novoStatus = 3;
@@ -104,6 +213,7 @@ namespace ProbTec
 
                         comando.Parameters.AddWithValue("@CodChamados", codigoChamadoAtual);
                         comando.Parameters.AddWithValue("@NovoStatus", novoStatus);
+                        comando.Parameters.AddWithValue("@CodUsuarioF", setorUsuarioLogado);
                         comando.Parameters.AddWithValue("@DatFechamento", datFechamento);
 
                         SqlParameter retorno = comando.Parameters.Add("Retorno", SqlDbType.Int);
@@ -118,6 +228,7 @@ namespace ProbTec
                         {
                             case 0:
                                 MessageBox.Show("Chamado concluído com sucesso!", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                OnVoltar?.Invoke(this, EventArgs.Empty);
 
                                 txtNovaMensagem.Clear();
                                 CarregarHistoricoChamado(codigoChamadoAtual);
@@ -142,7 +253,15 @@ namespace ProbTec
         }
 
 
-        // CARREGAR HISTÓRICO DE MENSAGENS DO CHAMADO
+        public void CarregarDadosChamado(int idChamado)
+        {
+            this._codChamadoAtual = idChamado;
+            CarregarDetalhesDoChamado(idChamado);
+            CarregarHistoricoChamado(idChamado);
+            CarregarDetalhesResponsáveis(idChamado);
+        }
+
+
         private void CarregarHistoricoChamado(int codChamados)
         {
 
@@ -168,15 +287,33 @@ namespace ProbTec
 
                     foreach (DataRow row in dt.Rows)
                     {
+                        string nome = row["NOME"].ToString();
+                        int idUsuarioMsg = Convert.ToInt32(row["USUÁRIO"]);
                         string texto = row["MENSAGEM"].ToString();
-                        int idUsuarioMsg = Convert.ToInt32(row["USUÁRIO"]);     
                         DateTime dataHora = Convert.ToDateTime(row["DATA / HORA"]);
+                        string caminhoFoto = row["IMAGEM"] != DBNull.Value ? row["IMAGEM"].ToString() : string.Empty;
 
-                        var bubble = new ChatBubble();
-                        bubble.Mensagem = texto;
-                        bubble.DataHora = dataHora;
-                        bubble.EnviadaPorMim = (idUsuarioMsg == ObterSetorUsuarioLogado());
 
+                        var bubble = new ChatBubble
+                        {
+                            Usuario = nome,
+                            Mensagem = texto,
+                            DataHora = dataHora,
+                            EnviadaPorMim = (idUsuarioMsg == SessaoUsuario.CodUsuarioLogado),
+                            Width = flpChat.Width - 25
+                        };
+
+                        if (!string.IsNullOrEmpty(caminhoFoto) && File.Exists(caminhoFoto))
+                        {
+                            try
+                            {
+                                bubble.ImagemAnexo = Image.FromFile(caminhoFoto);
+                            }
+                            catch (Exception)
+                            {
+                                bubble.Mensagem += " (Anexo não encontrado no servidor)";
+                            }
+                        }
                         flpChat.Controls.Add(bubble);
                     }
 
@@ -196,55 +333,133 @@ namespace ProbTec
             }
         }
 
-        
+
+        private void iconButton4_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog ofd = new OpenFileDialog())
+            {
+                ofd.Filter = "Imagens|*.jpg;*.jpeg;*.png;*.gif";
+                if (ofd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        string pastaDestino = @"\\192.168.0.30\tools\ChamadosProbTec\Anexo";
+
+                        if (!Directory.Exists(pastaDestino))
+                        {
+                            Directory.CreateDirectory(pastaDestino);
+                        }
+
+                        string extensao = Path.GetExtension(ofd.FileName);
+                        string nomeArquivoUnico = Guid.NewGuid().ToString() + extensao;
+                        string caminhoCompleto = Path.Combine(pastaDestino, nomeArquivoUnico);
+
+                        File.Copy(ofd.FileName, caminhoCompleto, true);
+
+                        SalvarCaminhoNoBanco(caminhoCompleto);
+
+                        MessageBox.Show("Imagem salva com sucesso no servidor!");
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Erro ao processar imagem: " + ex.Message);
+                    }
+                }
+            }
+        }
+
+
+        private void SalvarCaminhoNoBanco(string caminhoArquivo)
+        {
+            using (SqlConnection conn = new SqlConnection(conexao))
+            {
+                using (SqlCommand cmd = new SqlCommand("PPInsChamadosMsg", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@CodChamados", ObterCodigoChamado());
+                    cmd.Parameters.AddWithValue("@IdUsuario", SessaoUsuario.CodUsuarioLogado);
+                    cmd.Parameters.AddWithValue("@Mensagem", "Arquivo de imagem anexado.");
+                    cmd.Parameters.Add("@imagem", SqlDbType.VarChar).Value = caminhoArquivo;
+
+                    try
+                    {
+                        conn.Open();
+                        cmd.ExecuteNonQuery();
+
+                        CarregarHistoricoChamado(ObterCodigoChamado());
+                        txtNovaMensagem.Clear();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Erro ao salvar referência no banco: " + ex.Message);
+                    }
+                }
+            }
+        }
+
 
         private int ObterCodigoChamado()
         {
-            return this._codChamadoAtual;         
+            return this._codChamadoAtual;
         }
-        private int ObterSetorUsuarioLogado()
+        public void CarregarDetalhesResponsáveis(int idChamado)
         {
-            return 1;
+            string conn = conexao;
+            string procedureName = "PPGetDetalhesUsuariosChamado";
+            int idUsuarioDoBanco = SessaoUsuario.CodUsuarioLogado;
+            using (SqlConnection conexao = new SqlConnection(conn))
+            using (SqlCommand cmd = new SqlCommand(procedureName, conexao))
+            {
+
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@CodChamados", idChamado);
+
+                try
+                {
+                    conexao.Open();
+                    SqlDataReader dr = cmd.ExecuteReader();
+
+                    while (dr.Read())
+                    {
+                        string abertoPor = dr["NomeUsuarioAbertura"].ToString();
+                        string editadoPor = dr["NomeUsuarioEdicao"].ToString();
+                        string finalizadoPor = dr["NomeUsuarioFinalizacao"].ToString();
+
+                        lblRemetente.Text = $"Aberto por: {abertoPor}";
+                        lblEditado.Text = $"Última edição: {(string.IsNullOrEmpty(editadoPor) ? "Ninguém" : editadoPor)}";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Erro ao buscar detalhes: " + ex.Message);
+                }
+            }
         }
-
-
-        private GraphicsPath GetRoundedRectangle(Rectangle bounds, int radius)
+        public event EventHandler OnVoltar;
+        private void iconButton3_Click(object sender, EventArgs e)
         {
-            int diameter = radius * 2;
-            Size size = new Size(diameter, diameter);
-            Rectangle arc = new Rectangle(bounds.Location, size);
-            GraphicsPath path = new GraphicsPath();
+            OnVoltar?.Invoke(this, EventArgs.Empty);
 
-            path.AddArc(arc, 180, 90);
-            arc.X = bounds.Right - diameter;
-            path.AddArc(arc, 270, 90);
-            arc.Y = bounds.Bottom - diameter;
-            path.AddArc(arc, 0, 90);
-            arc.X = bounds.Left;
-            path.AddArc(arc, 90, 90);
-            path.CloseFigure();
-            return path;
+            if (this.Parent != null)
+            {
+                Control parent = this.Parent;
+                parent.Controls.Remove(this);
+                this.Dispose();
+            }
         }
-        private void pnlDescricao_Resize(object sender, EventArgs e)
+        private void lblOcorrencia_Click(object sender, EventArgs e)
         {
-            pnlDescricao.Invalidate(); 
+
         }
-        private void pnlDescricao_Paint(object sender, PaintEventArgs e)
+        private void lblRemetente_Click(object sender, EventArgs e)
         {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            int radius = 10; 
-            Rectangle bounds = new Rectangle(0, 0, pnlDescricao.Width, pnlDescricao.Height);
-            GraphicsPath path = GetRoundedRectangle(bounds, radius);
-            pnlDescricao.Region = new Region(path);  
         }
+        private void panel1_Paint(object sender, PaintEventArgs e)
+        {
 
-
-
-
-
-
-
+        }
         private void txtNovaMensagem_TextChanged(object sender, EventArgs e)
         {
 
@@ -265,6 +480,13 @@ namespace ProbTec
         {
 
         }
-    
+        private void openFileDialog1_FileOk(object sender, CancelEventArgs e)
+        {
+
+        }
+        private void groupBox1_Enter(object sender, EventArgs e)
+        {
+
+        }
     }
 }

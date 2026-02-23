@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.gpDado = new System.Windows.Forms.GroupBox();
             this.label5 = new System.Windows.Forms.Label();
@@ -42,6 +43,9 @@
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.dvgChamados = new System.Windows.Forms.DataGridView();
+            this.notifyIcon1 = new System.Windows.Forms.NotifyIcon(this.components);
+            this.openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
+            this.iconButton5 = new FontAwesome.Sharp.IconButton();
             this.iconButton4 = new FontAwesome.Sharp.IconButton();
             this.iconButton3 = new FontAwesome.Sharp.IconButton();
             this.iconButton1 = new FontAwesome.Sharp.IconButton();
@@ -98,7 +102,7 @@
             this.txtObservacao.Multiline = true;
             this.txtObservacao.Name = "txtObservacao";
             this.txtObservacao.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtObservacao.Size = new System.Drawing.Size(459, 140);
+            this.txtObservacao.Size = new System.Drawing.Size(458, 140);
             this.txtObservacao.TabIndex = 28;
             // 
             // datFlInicio
@@ -142,6 +146,7 @@
             this.cmbOcorrencia.Name = "cmbOcorrencia";
             this.cmbOcorrencia.Size = new System.Drawing.Size(459, 26);
             this.cmbOcorrencia.TabIndex = 27;
+            this.cmbOcorrencia.SelectedIndexChanged += new System.EventHandler(this.cmbOcorrencia_SelectedIndexChanged);
             // 
             // cmbContratos
             // 
@@ -198,9 +203,38 @@
             this.dvgChamados.Location = new System.Drawing.Point(17, 281);
             this.dvgChamados.Name = "dvgChamados";
             this.dvgChamados.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dvgChamados.Size = new System.Drawing.Size(971, 396);
+            this.dvgChamados.Size = new System.Drawing.Size(971, 442);
             this.dvgChamados.TabIndex = 58;
             this.dvgChamados.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dvgChamadosAbertos_CellContentClick);
+            // 
+            // notifyIcon1
+            // 
+            this.notifyIcon1.Visible = true;
+            // 
+            // openFileDialog1
+            // 
+            this.openFileDialog1.FileName = "openFileDialog1";
+            // 
+            // iconButton5
+            // 
+            this.iconButton5.BackColor = System.Drawing.Color.DarkRed;
+            this.iconButton5.FlatAppearance.BorderSize = 0;
+            this.iconButton5.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.iconButton5.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.iconButton5.ForeColor = System.Drawing.Color.White;
+            this.iconButton5.IconChar = FontAwesome.Sharp.IconChar.TrashAlt;
+            this.iconButton5.IconColor = System.Drawing.Color.White;
+            this.iconButton5.IconFont = FontAwesome.Sharp.IconFont.Auto;
+            this.iconButton5.IconSize = 23;
+            this.iconButton5.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.iconButton5.Location = new System.Drawing.Point(696, 231);
+            this.iconButton5.Name = "iconButton5";
+            this.iconButton5.Size = new System.Drawing.Size(108, 31);
+            this.iconButton5.TabIndex = 68;
+            this.iconButton5.Text = "          Lixeira";
+            this.iconButton5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.iconButton5.UseVisualStyleBackColor = false;
+            this.iconButton5.Click += new System.EventHandler(this.iconButton5_Click);
             // 
             // iconButton4
             // 
@@ -214,7 +248,7 @@
             this.iconButton4.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.iconButton4.IconSize = 23;
             this.iconButton4.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton4.Location = new System.Drawing.Point(631, 231);
+            this.iconButton4.Location = new System.Drawing.Point(463, 231);
             this.iconButton4.Name = "iconButton4";
             this.iconButton4.Size = new System.Drawing.Size(108, 31);
             this.iconButton4.TabIndex = 67;
@@ -235,7 +269,7 @@
             this.iconButton3.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.iconButton3.IconSize = 23;
             this.iconButton3.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton3.Location = new System.Drawing.Point(517, 231);
+            this.iconButton3.Location = new System.Drawing.Point(346, 231);
             this.iconButton3.Name = "iconButton3";
             this.iconButton3.Size = new System.Drawing.Size(108, 31);
             this.iconButton3.TabIndex = 66;
@@ -256,7 +290,7 @@
             this.iconButton1.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.iconButton1.IconSize = 23;
             this.iconButton1.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton1.Location = new System.Drawing.Point(403, 231);
+            this.iconButton1.Location = new System.Drawing.Point(580, 231);
             this.iconButton1.Name = "iconButton1";
             this.iconButton1.Size = new System.Drawing.Size(108, 31);
             this.iconButton1.TabIndex = 65;
@@ -277,7 +311,7 @@
             this.iconButton2.IconFont = FontAwesome.Sharp.IconFont.Auto;
             this.iconButton2.IconSize = 23;
             this.iconButton2.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.iconButton2.Location = new System.Drawing.Point(289, 231);
+            this.iconButton2.Location = new System.Drawing.Point(229, 231);
             this.iconButton2.Name = "iconButton2";
             this.iconButton2.Size = new System.Drawing.Size(108, 31);
             this.iconButton2.TabIndex = 61;
@@ -291,6 +325,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
+            this.Controls.Add(this.iconButton5);
             this.Controls.Add(this.iconButton4);
             this.Controls.Add(this.iconButton3);
             this.Controls.Add(this.iconButton1);
@@ -298,7 +333,7 @@
             this.Controls.Add(this.gpDado);
             this.Controls.Add(this.dvgChamados);
             this.Name = "ucGerenciarChamados";
-            this.Size = new System.Drawing.Size(1036, 735);
+            this.Size = new System.Drawing.Size(1036, 793);
             this.Load += new System.EventHandler(this.ucGerenciarChamados_Load);
             this.gpDado.ResumeLayout(false);
             this.gpDado.PerformLayout();
@@ -325,5 +360,8 @@
         private System.Windows.Forms.DateTimePicker datFlFim;
         private System.Windows.Forms.DateTimePicker datFlInicio;
         private System.Windows.Forms.Label label5;
+        private FontAwesome.Sharp.IconButton iconButton5;
+        private System.Windows.Forms.NotifyIcon notifyIcon1;
+        private System.Windows.Forms.OpenFileDialog openFileDialog1;
     }
 }

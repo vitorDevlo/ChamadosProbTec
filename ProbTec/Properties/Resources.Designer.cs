@@ -63,6 +63,76 @@ namespace ProbTec.Properties {
         /// <summary>
         ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap _2390ccb5_bd8c_466c_9d47_7e77a8a90609 {
+            get {
+                object obj = ResourceManager.GetObject("2390ccb5-bd8c-466c-9d47-7e77a8a90609", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap _2390ccb5_bd8c_466c_9d47_7e77a8a906091 {
+            get {
+                object obj = ResourceManager.GetObject("2390ccb5-bd8c-466c-9d47-7e77a8a906091", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap _2390ccb5_bd8c_466c_9d47_7e77a8a906092 {
+            get {
+                object obj = ResourceManager.GetObject("2390ccb5-bd8c-466c-9d47-7e77a8a906092", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap _5626190 {
+            get {
+                object obj = ResourceManager.GetObject("5626190", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap alertas {
+            get {
+                object obj = ResourceManager.GetObject("alertas", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap alertas_removebg_preview {
+            get {
+                object obj = ResourceManager.GetObject("alertas-removebg-preview", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Gemini_Generated_Image_vfqiizvfqiizvfqi {
+            get {
+                object obj = ResourceManager.GetObject("Gemini_Generated_Image_vfqiizvfqiizvfqi", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap IconPerf {
             get {
                 object obj = ResourceManager.GetObject("IconPerf", resourceCulture);
@@ -76,6 +146,16 @@ namespace ProbTec.Properties {
         internal static System.Drawing.Bitmap legenda {
             get {
                 object obj = ResourceManager.GetObject("legenda", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap legenda_removebg_preview {
+            get {
+                object obj = ResourceManager.GetObject("legenda-removebg-preview", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -106,6 +186,16 @@ namespace ProbTec.Properties {
         internal static System.Drawing.Bitmap logo {
             get {
                 object obj = ResourceManager.GetObject("logo", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap logo_preta {
+            get {
+                object obj = ResourceManager.GetObject("logo preta", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -173,6 +263,16 @@ namespace ProbTec.Properties {
         /// <summary>
         ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap logopreta {
+            get {
+                object obj = ResourceManager.GetObject("logopreta", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap perfil_removebg_preview {
             get {
                 object obj = ResourceManager.GetObject("perfil-removebg-preview", resourceCulture);
@@ -183,9 +283,40 @@ namespace ProbTec.Properties {
         /// <summary>
         ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap png_transparent_loudspeaker_megaphone_megaphone_text_photography_logo_removebg_preview {
+            get {
+                object obj = ResourceManager.GetObject("png-transparent-loudspeaker-megaphone-megaphone-text-photography-logo-removebg-pr" +
+                        "eview", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap radarpng {
+            get {
+                object obj = ResourceManager.GetObject("radarpng", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap tra {
             get {
                 object obj = ResourceManager.GetObject("tra", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap userr {
+            get {
+                object obj = ResourceManager.GetObject("userr", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

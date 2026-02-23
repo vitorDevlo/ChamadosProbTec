@@ -22,11 +22,18 @@ namespace ProbTec
             InitializeComponent();
             CarregarSetores();
             CarregarFuncao();
-            CarregarUsuarios();
-            SalvarPermissoesUsuario();
+            CarregarUsuariosContratos();
+            CarregarContratos();
+            CarregarUsuariosTelas();
+            CarregarTelas();
         }
 
+
         private void label5_Click(object sender, EventArgs e)
+        {
+
+        }
+        private void panel1_Paint(object sender, PaintEventArgs e)
         {
 
         }
@@ -174,9 +181,73 @@ namespace ProbTec
                 }
             }
         }
+        
 
-        // CARREGAR USUÁRIOS NO CMB
-        private void CarregarUsuarios()
+        // PERMISSÃO USUÁRIO TELAS
+        private void cmbUsuariosos_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (cmbUsuariosTelas.SelectedValue == null) return;
+
+            int idUsuario = Convert.ToInt32(cmbUsuariosTelas.SelectedValue);
+
+            for (int i = 0; i < clbTelas.Items.Count; i++)
+                clbTelas.SetItemChecked(i, false);
+
+            List<int> permissoes = new List<int>();
+
+            using (SqlConnection conn = new SqlConnection(conexao))
+            using (SqlCommand cmd = new SqlCommand("PPSelPermissoesUserChamado", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@IdUsuario", idUsuario);
+
+                conn.Open();
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+
+                    permissoes.Add(Convert.ToInt32(dr["TelaAcesso"]));
+            }
+
+            if (permissoes.Count == clbTelas.Items.Count)
+            {
+                ckTodasTelas.CheckedChanged -= ckTodasTelas_CheckedChanged;
+                ckTodasTelas.Checked = true;
+                ckTodasTelas.CheckedChanged += ckTodasTelas_CheckedChanged;
+
+                for (int i = 0; i < clbTelas.Items.Count; i++)
+                    clbTelas.SetItemChecked(i, true);
+
+                return;
+            }
+            else
+            {
+                ckTodasTelas.Checked = false;
+            }
+
+            for (int i = 0; i < clbTelas.Items.Count; i++)
+            {
+                dynamic item = clbTelas.Items[i];
+
+
+                if (permissoes.Contains(Convert.ToInt32(item.IdAplicacoes)))
+                {
+                    clbTelas.SetItemChecked(i, true);
+                }
+            }
+        }
+
+        // TODAS TELAS
+        private void ckTodasTelas_CheckedChanged(object sender, EventArgs e)
+        {
+            bool marcar = ckTodasTelas.Checked;
+
+            for (int i = 0; i < clbTelas.Items.Count; i++)
+                clbTelas.SetItemChecked(i, marcar);
+        }
+
+        // CARREGA NOME E ID DO USUARIO
+        private void CarregarUsuariosTelas()
         {
             string procedureName = "PPSelUserChamado";
             DataTable usuarios = new DataTable();
@@ -193,9 +264,9 @@ namespace ProbTec
                         }
                     }
                 }
-                cmbUsuarios.DataSource = usuarios;
-                cmbUsuarios.DisplayMember = "Nome";
-                cmbUsuarios.ValueMember = "IdUsuario";
+                cmbUsuariosTelas.DataSource = usuarios;
+                cmbUsuariosTelas.DisplayMember = "Nome";
+                cmbUsuariosTelas.ValueMember = "IdUsuario";
             }
             catch (Exception ex)
             {
@@ -204,160 +275,281 @@ namespace ProbTec
         }
 
 
-
-
-
-                                                             //--- PERMISSÕES USUÁRIO ---//
-
-        private void GravarPermissoes()
+        public class TelaItem
         {
+            public string NomAplicacoes { get; set; }
+            public int IdAplicacoes { get; set; }
 
-            if (cmbUsuarios.SelectedValue == null)
+            public override string ToString()
             {
-                MessageBox.Show("Selecione um usuário para atribuir as permissões.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return NomAplicacoes;
+            }
+        }
+
+
+        // CARREGA AS TELAS DISPONÍVEIS
+        private void CarregarTelas()
+        {
+            clbTelas.Items.Clear();
+            clbTelas.Font = new Font("Segoe UI", 12F);
+            clbTelas.DrawMode = DrawMode.OwnerDrawFixed;
+            clbTelas.ItemHeight = 28;
+
+            using (SqlConnection conn = new SqlConnection(conexao))
+            using (SqlCommand cmd = new SqlCommand("PPSelTelasChamados", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                conn.Open();
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    clbTelas.Items.Add(
+
+                        new TelaItem
+                        {
+                            NomAplicacoes = dr["NomAplicacoes"].ToString(),
+                            IdAplicacoes = Convert.ToInt32(dr["IdAplicacoes"])
+                        },
+                        false
+                    );
+                }
+            }
+        }
+
+        private DataTable CriarTablePermissoesTelas()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("IdAplicacoes", typeof(int));
+            return dt;
+        }
+
+     
+
+        private void iconButton4_Click(object sender, EventArgs e)
+        {
+            if (cmbUsuariosTelas.SelectedValue == null)
+            {
+                MessageBox.Show("Selecione um usuário primeiro.", "Erro de Seleção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int IdUsuarioConfigurado = (int) cmbUsuarios.SelectedValue;
+            int idUsuarioSelecionado = Convert.ToInt32(cmbUsuariosTelas.SelectedValue);
 
-            DataTable dtPermissoes = new DataTable();
-            dtPermissoes.Columns.Add("IdAplicacao", typeof(int));
+            DataTable dtPerm = CriarTablePermissoesTelas();
 
-
-            if (chkTelaInicial.Checked)
+            for (int i = 0; i < clbTelas.Items.Count; i++)
             {
-                dtPermissoes.Rows.Add(1);
-            }
-            if (chkGerenciarChamados.Checked)
-            {
-                dtPermissoes.Rows.Add(2);
-            }
-            if (chkChamadosAbertos.Checked)
-            {
-                dtPermissoes.Rows.Add(3);
-            }
-            if (chkChamadosFinalizados.Checked)
-            {
-                dtPermissoes.Rows.Add(4);
-            }
-            if (chkListaChamados.Checked)
-            {
-                dtPermissoes.Rows.Add(5);
-            }
-            if (chkResponderChamados.Checked)
-            {
-                dtPermissoes.Rows.Add(6);
-            }
-            if (chkVisualizarChamados.Checked)
-            {
-                dtPermissoes.Rows.Add(7);
-            }
-            if (chkAlertas.Checked)
-            {
-                dtPermissoes.Rows.Add(8);
-            }
-            if (chkCadastro.Checked)
-            {
-                dtPermissoes.Rows.Add(9);
+                if (clbTelas.GetItemChecked(i))
+                {
+                    dynamic item = clbTelas.Items[i];
+                    dtPerm.Rows.Add(Convert.ToInt32(item.IdAplicacoes));
+                }
             }
 
+            using (SqlConnection conn = new SqlConnection(conexao))
+            using (SqlCommand cmd = new SqlCommand("PPInsPerUserChamado", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@IdUsuario", idUsuarioSelecionado);
+
+                var parametro = cmd.Parameters.AddWithValue("@ListaPermissoes", dtPerm);
+                parametro.SqlDbType = SqlDbType.Structured;
+           
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+
+            MessageBox.Show("Permissões atualizadas!", "OK", MessageBoxButtons.OK);
+        }
+
+
+        //--- PERMISSÃO USUARIO CONTRATOS ---//
+        private void comboBox1_SelectedIndexChanged_1(object sender, EventArgs e)
+        {
+            if (cmbUserContrato.SelectedValue == null) return;
+
+            int idUsuario = Convert.ToInt32(cmbUserContrato.SelectedValue);
+
+            for (int i = 0; i < clbContratos.Items.Count; i++)
+            clbContratos.SetItemChecked(i, false);
+         
+            List<int> permissoes = new List<int>();
+
+            using (SqlConnection conn = new SqlConnection(conexao))
+            using (SqlCommand cmd = new SqlCommand("PPSelPermissaoContratos", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@IdUsuario", idUsuario);
+
+                conn.Open();
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                  
+                permissoes.Add(Convert.ToInt32(dr["ContratoAcesso"]));
+            }
+
+
+            if (permissoes.Count == clbContratos.Items.Count)
+            {
+                ckTodosContratos.CheckedChanged -= ckTodosContratos_CheckedChanged;
+                ckTodosContratos.Checked = true;
+                ckTodosContratos.CheckedChanged += ckTodosContratos_CheckedChanged;
+
+                for (int i = 0; i < clbContratos.Items.Count; i++)
+                    clbContratos.SetItemChecked(i, true);
+
+                return;
+            }
+            else
+            {
+                ckTodosContratos.Checked = false;
+            }
+
+            for (int i = 0; i < clbContratos.Items.Count; i++)
+            {
+                dynamic item = clbContratos.Items[i];
+
+
+                if (permissoes.Contains(Convert.ToInt32(item.CodLoginDb)))
+                {
+                    clbContratos.SetItemChecked(i, true);
+                }
+            }       
+        }
+
+
+        private void ckTodosContratos_CheckedChanged(object sender, EventArgs e)
+        {
+            bool marcar = ckTodosContratos.Checked;
+
+            for (int i = 0; i < clbContratos.Items.Count; i++)
+                clbContratos.SetItemChecked(i, marcar);
+        }
+
+
+
+        private void CarregarUsuariosContratos()
+        {
+            string procedureName = "PPSelUserChamado";
+            DataTable usuarios = new DataTable();
             try
             {
                 using (SqlConnection conn = new SqlConnection(conexao))
                 {
-                    using (SqlCommand comando = new SqlCommand("[dbo].[PPInsPerUserChamado]", conn))
+                    using (SqlCommand cmd = new SqlCommand(procedureName, conn))
                     {
-                        comando.CommandType = CommandType.StoredProcedure;
-                        comando.Parameters.AddWithValue("@IdUsuario", IdUsuarioConfigurado);
-
-                        SqlParameter tvpParam = comando.Parameters.AddWithValue("@ListaPermissoes", dtPermissoes);
-                        tvpParam.SqlDbType = SqlDbType.Structured;
-
-                        tvpParam.TypeName = "dbo.TipoPermissaoChamado";
-                        conn.Open();
-                        comando.ExecuteNonQuery();
-
-                        MessageBox.Show("Permissões salvas com sucesso!", "Sucesso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(usuarios);
+                        }
                     }
                 }
-            }
-            catch (SqlException ex)
-            {
-                MessageBox.Show($"Erro ao salvar permissões: {ex.Message}", "Erro de Banco de Dados", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                cmbUserContrato.DataSource = usuarios;
+                cmbUserContrato.DisplayMember = "Nome";
+                cmbUserContrato.ValueMember = "IdUsuario";
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ocorreu um erro inesperado: {ex.Message}", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Erro ao carregar contratos:\n{ex.Message}", "Erro de Banco de Dados", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-
-        // BOTÃO GRAVAR PERMISSÕES
-        private void iconButton2_Click(object sender, EventArgs e)
+        public class ContratoItem
         {
-            GravarPermissoes();
+            public string Nome { get; set; }
+            public int CodLoginDb { get; set; }
+
+            public override string ToString()
+            {
+                return Nome; 
+            }
         }
 
-
-        // SALVAR PERMISSÕES AO USUÁRIO SELECIONADO
-        private void SalvarPermissoesUsuario() 
+        private void CarregarContratos()
         {
-            if (cmbUsuarios.SelectedValue == null)
+            clbContratos.Items.Clear();
+            clbContratos.Font = new Font("Segoe UI", 12F);
+            clbContratos.DrawMode = DrawMode.OwnerDrawFixed;
+            clbContratos.ItemHeight = 28;
+
+            using (SqlConnection conn = new SqlConnection(conexao))
+            using (SqlCommand cmd = new SqlCommand("PPSelContratosChamados", conn))
             {
-                MessageBox.Show("Selecione um usuário para atribuir as permissões.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                conn.Open();
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                while (dr.Read())
+                {
+                    clbContratos.Items.Add(
+
+                        new ContratoItem
+                        {
+                            Nome = dr["NomContrato"].ToString(),
+                            CodLoginDb = Convert.ToInt32(dr["CodLoginDb"])
+                        },
+                        false
+                    );
+                }
+            }
+        }
+
+        private DataTable CriarTablePermissoes()
+        {
+            DataTable dt = new DataTable();
+            dt.Columns.Add("CodLoginDb", typeof(int));
+            return dt;
+        }
+
+        private void iconButton3_Click(object sender, EventArgs e)
+        {
+            if (cmbUserContrato.SelectedValue == null)
+            {
+                MessageBox.Show("Selecione um usuário primeiro.", "Erro de Seleção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int codUsuario = (int)cmbUsuarios.SelectedValue;
+            int idUsuarioSelecionado = Convert.ToInt32(cmbUserContrato.SelectedValue);
 
-            DataTable dtPermissoes = new DataTable();
-            dtPermissoes.Columns.Add("IdAplicacao", typeof(int));
-            dtPermissoes.Columns.Add("IdUsuario", typeof(int));
+            DataTable dtPerm = CriarTablePermissoes();
 
+            for (int i = 0; i < clbContratos.Items.Count; i++)
+            {
+                if (clbContratos.GetItemChecked(i))
+                {
+                    dynamic item = clbContratos.Items[i];
+                    dtPerm.Rows.Add(Convert.ToInt32(item.CodLoginDb));
+                }
+            }
 
-            if (chkTelaInicial.Checked)
+            using (SqlConnection conn = new SqlConnection(conexao))
+            using (SqlCommand cmd = new SqlCommand("PPInsPerUserChamadoContrato", conn))
             {
-                dtPermissoes.Rows.Add(1, codUsuario);
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@IdUsuario", idUsuarioSelecionado);
+
+                var parametro = cmd.Parameters.AddWithValue("@ListaPermissoes", dtPerm);
+                parametro.SqlDbType = SqlDbType.Structured;
+                parametro.TypeName = "dbo.TipoPermissaoContratos";
+
+                conn.Open();
+                cmd.ExecuteNonQuery();
             }
-            if (chkGerenciarChamados.Checked)
-            {
-                dtPermissoes.Rows.Add(2, codUsuario);
-            }
-            if (chkChamadosAbertos.Checked)
-            {
-                dtPermissoes.Rows.Add(3, codUsuario);
-            }
-            if (chkChamadosFinalizados.Checked)
-            {
-                dtPermissoes.Rows.Add(4, codUsuario);
-            }
-            if (chkListaChamados.Checked)
-            {
-                dtPermissoes.Rows.Add(5, codUsuario);
-            }
-            if (chkResponderChamados.Checked)
-            {
-                dtPermissoes.Rows.Add(6, codUsuario);
-            }
-            if (chkVisualizarChamados.Checked)
-            {
-                dtPermissoes.Rows.Add(7, codUsuario);
-            }
-            if (chkAlertas.Checked)
-            {
-                dtPermissoes.Rows.Add(8, codUsuario);
-            }
-            if (chkCadastro.Checked)
-            {
-                dtPermissoes.Rows.Add(9, codUsuario);
-            }
+
+            MessageBox.Show("Permissões atualizadas!", "OK", MessageBoxButtons.OK);
         }
 
-
-
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        private void clbContratos_SelectedIndexChanged(object sender, EventArgs e)
         {
 
         }
+
     }
 }
